@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#e5dffa">
+<title>マーケ スキルアップ道場</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AD%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f4f1fb; --card:#ffffff; --main:#7c6bd6; --main-soft:#e5dffa;
+    --gold:#f4b740; --gold-soft:#fdeec4; --green:#7fce9e; --red:#ff9a8c;
+    --text:#4a4458; --sub:#978fae; --shadow:0 6px 18px rgba(124,107,214,.20);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.7;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
+  header{text-align:center;padding:18px 16px 10px;background:linear-gradient(160deg,var(--main-soft),#fff);border-bottom:2px dashed var(--main)}
+  header h1{margin:0;font-size:1.25rem}
+  header p{margin:5px 0 0;font-size:.74rem;color:var(--sub)}
+  .wrap{max-width:560px;margin:0 auto;padding:12px}
+
+  .tabs{display:flex;gap:7px;margin-bottom:12px}
+  .tabs button{flex:1;padding:10px 4px;border:none;border-radius:13px;background:#fff;color:var(--sub);font-size:.82rem;font-weight:700;box-shadow:var(--shadow);cursor:pointer}
+  .tabs button.active{background:linear-gradient(90deg,var(--main),#a99cf0);color:#fff}
+
+  /* diagnosis */
+  .radarwrap{background:var(--card);border-radius:20px;padding:14px 10px 6px;box-shadow:var(--shadow);margin-bottom:12px;text-align:center}
+  .rank{font-weight:800;font-size:1.05rem;margin-bottom:2px}
+  .rank small{display:block;font-size:.72rem;color:var(--sub);font-weight:400}
+  .axis{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .axis .ah{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.95rem;margin-bottom:6px}
+  .axis .score{font-size:.8rem;color:var(--main);background:var(--main-soft);padding:2px 10px;border-radius:12px}
+  .chk{display:flex;align-items:flex-start;gap:9px;padding:7px 4px;font-size:.86rem;cursor:pointer;border-radius:8px}
+  .chk:active{background:var(--bg)}
+  .chk input{width:20px;height:20px;margin-top:1px;accent-color:var(--main);flex:0 0 auto}
+  .roadmap{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+  .roadmap h3{margin:0 0 8px;font-size:1rem;color:var(--main)}
+  .rm-item{background:var(--bg);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:.86rem;border-left:5px solid var(--gold)}
+  .rm-item .rmt{font-weight:800;margin-bottom:4px}
+  .rm-item ul{margin:6px 0 0;padding-left:18px}
+  .rm-item li{margin:3px 0}
+  .badge-strong{border-left-color:var(--green)}
+  .resetbtn{width:100%;padding:11px;border:none;border-radius:12px;background:#fff;color:var(--sub);font-weight:700;font-size:.82rem;box-shadow:var(--shadow);cursor:pointer;margin-bottom:8px}
+
+  /* accordion (frameworks / training) */
+  .acc{background:var(--card);border-radius:16px;padding:4px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .acc summary{font-weight:800;font-size:.96rem;padding:13px 0;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+  .acc summary::-webkit-details-marker{display:none}
+  .acc summary .ico{font-size:1.1rem}
+  .acc[open] summary{border-bottom:1px dashed var(--main-soft)}
+  .acc .body{padding:8px 0 14px;font-size:.89rem}
+  .acc .body h4{margin:12px 0 3px;font-size:.88rem;color:var(--main)}
+  .acc .body ul{margin:4px 0;padding-left:19px}
+  .acc .body li{margin:3px 0}
+  .acc .body b{color:var(--main)}
+  .acc .body .you{background:var(--gold-soft);border-radius:12px;padding:9px 12px;margin-top:8px;font-size:.84rem}
+  .acc .body .you b{color:#c98a00}
+
+  .view{display:none}.view.show{display:block}
+  .intro{font-size:.78rem;color:var(--sub);background:#fff;border-radius:12px;padding:11px 13px;margin-bottom:12px;box-shadow:var(--shadow)}
+  footer{text-align:center;font-size:.7rem;color:var(--sub);padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧭 マーケ スキルアップ道場</h1>
+  <p>自己診断 × 実務フレーム × 育成スキル</p>
+</header>
+<div class="wrap">
+  <div class="tabs">
+    <button id="tab_diag" class="active" onclick="switchTab('diag')">🎯 診断</button>
+    <button id="tab_fw" onclick="switchTab('fw')">🧰 フレーム</button>
+    <button id="tab_tr" onclick="switchTab('tr')">🎓 育成</button>
+  </div>
+
+  <!-- 診断 -->
+  <div id="view_diag" class="view show">
+    <div class="intro">📌 各分野で<b>「自信を持ってできる」項目だけ</b>チェック。レーダーと弱点ロードマップが自動更新されます（スマホに保存）。</div>
+    <div class="radarwrap">
+      <div class="rank" id="rank"></div>
+      <div id="radar"></div>
+    </div>
+    <div class="roadmap" id="roadmap"></div>
+    <button class="resetbtn" onclick="resetChecks()">診断をリセット</button>
+    <div id="axes"></div>
+    <footer>3か月に一度やり直すと成長が見えるよ 🌱</footer>
+  </div>
+
+  <!-- フレームワーク -->
+  <div id="view_fw" class="view">
+    <div class="intro">🧰 あなたの業務（広告運用／ドクターの3C／特集記事／研修）で<b>そのまま使える</b>型を集めました。</div>
+    <div id="frameworks"></div>
+  </div>
+
+  <!-- 育成 -->
+  <div id="view_tr" class="view">
+    <div class="intro">🎓 「教えて底上げ」を仕組み化するための型。スタッフ研修・制作依頼にどうぞ。</div>
+    <div id="training"></div>
+  </div>
+</div>
+
+<script>
+/* ===== 診断データ（8分野 × 5チェック）===== */
+const AXES = [
+  {key:"strat", label:"戦略分析", items:[
+    "3C・SWOTの各項目を説明できる",
+    "担当サービスの3C分析を自分で書き出せる",
+    "分析から『勝ち筋（KSF）』を1つ言語化できる",
+    "クロスSWOTで施策アイデアに落とせる",
+    "分析を踏まえた戦略を他者に提案・説明できる"]},
+  {key:"cust", label:"顧客理解", items:[
+    "ペルソナとターゲットの違いを説明できる",
+    "担当サービスのペルソナを具体的に作れる",
+    "カスタマージャーニーを描ける",
+    "各タッチポイントの課題を施策に繋げられる",
+    "定性・定量データからインサイトを言語化できる"]},
+  {key:"ad", label:"WEB広告", items:[
+    "CTR/CVR/CPA/ROASの意味を説明できる",
+    "広告の数値を読んで良し悪しを判断できる",
+    "仮説を立て改善（訴求/ターゲ）を回せる",
+    "媒体ごとの特性を踏まえ配信設計できる",
+    "LTV・予算配分を踏まえた投資判断ができる"]},
+  {key:"seo", label:"SEO記事", items:[
+    "検索意図（インテント）を説明できる",
+    "KWから記事の構成案を作れる",
+    "読者の課題解決を軸に執筆/ディレクションできる",
+    "E-E-A-T・医療YMYLを踏まえ品質担保できる",
+    "順位・流入を見てリライト改善できる"]},
+  {key:"data", label:"データ分析", items:[
+    "PV/セッション/CVを正しく使い分けられる",
+    "GA4で必要な数値を抽出できる",
+    "数値から『次の打ち手』を導ける",
+    "KPIツリーで成果を要素分解できる",
+    "示唆と提案を入れたレポートを作れる"]},
+  {key:"sns", label:"SNS", items:[
+    "主要SNSの特性・ユーザー層を説明できる",
+    "目的に合った投稿企画ができる",
+    "リーチ/エンゲージを見て改善できる",
+    "UGCやインフルエンサーを活用できる",
+    "SNSを来院・予約の成果に繋げる設計ができる"]},
+  {key:"edu", label:"育成研修", items:[
+    "マーケ基礎を初心者に噛み砕いて説明できる",
+    "研修のゴールと内容を設計できる",
+    "演習やワークを入れて定着させられる",
+    "制作依頼を分かりやすいブリーフで出せる",
+    "フィードバックで相手の行動を変えられる"]},
+  {key:"base", label:"基礎理論", items:[
+    "4P/4C・STPなど基本フレームを説明できる",
+    "購買行動モデル（AIDMA/AISAS）を説明できる",
+    "ファネルやLTVを実務に結びつけられる",
+    "複数フレームを使い分けられる",
+    "最新の手法・事例を学び続け実務に活かす"]}
+];
+
+const ROADMAP = {
+  strat:{f:"戦略・分析", a:["まず担当サービスで3C→クロスSWOTを1枚書く","『勝ち筋(KSF)』を1文で言い切る練習を","フレームタブの〈3C〉〈クロスSWOT〉を参照"]},
+  cust:{f:"顧客理解", a:["代表的な患者像でペルソナを1人作る","認知→予約→来院のジャーニーを描き、離脱点を探す","フレームタブの〈ペルソナ〉〈カスタマージャーニー〉を参照"]},
+  ad:{f:"WEB広告", a:["指標を『売上の方程式』で分解して眺める癖を","1つの広告で仮説→改善→検証を1サイクル回す","フレームタブの〈KPIツリー〉〈PDCA〉を参照"]},
+  seo:{f:"SEO記事", a:["1記事、検索意図→構成→E-E-A-Tの順で設計","医療YMYLの品質基準を依頼ブリーフに明記","フレームタブの〈SEO特集記事の構成〉を参照"]},
+  data:{f:"データ分析", a:["GA4で『1つの問い』に答える数字を毎週1個出す","数字に必ず『だから何をする』を添える","フレームタブの〈KPIツリー〉を参照"]},
+  sns:{f:"SNS（あなたの原点）", a:["強みを言語化し、研修で他者に教えてみる","成果(来院/予約)への導線まで設計に含める","得意分野こそ理論で裏打ちして再現性を上げる"]},
+  edu:{f:"育成・研修", a:["1テーマを Tell-Show-Do-Check で組む","制作依頼はブリーフの型で曖昧さを消す","育成タブの〈研修設計〉〈制作依頼ブリーフ〉を参照"]},
+  base:{f:"マーケ基礎理論", a:["AIDMA/AISASなど購買モデルを自分の言葉で説明","基本フレームを“使い分け”られるよう整理","姉妹アプリ『マーケ心理学ノート』も併用"]}
+};
+
+const RANKS = [
+  {min:0, name:"見習い 🌱", msg:"まずは全体像から。1分野ずつ埋めよう"},
+  {min:14, name:"一人前 ⚔️", msg:"基礎は十分。弱点分野を集中強化"},
+  {min:24, name:"手練れ 🔥", msg:"実務力が高い。穴を消して安定感を"},
+  {min:33, name:"師範 🏆", msg:"教える側へ。再現性と最新知識で更に上へ"}
+];
+
+/* ===== フレームワーク ===== */
+const FRAMEWORKS = [
+  {ico:"🔍", t:"3C分析（クリニック／ドクター版）", body:`
+    <h4>目的</h4><p>市場・競合・自社の3視点で『勝てるポジション』を見極める。</p>
+    <h4>手順</h4><ul>
+      <li><b>Customer</b>：患者ニーズ・地域性・来院動機・不安</li>
+      <li><b>Competitor</b>：近隣・他院の強みや訴求、価格帯、口コミ</li>
+      <li><b>Company</b>：ドクターの実績・症例数・得意施術・体制の強み</li>
+      <li>3つの重なりから『自院ならではの差別化点』を1つ抽出</li></ul>
+    <div class="you"><b>あなたの使いどころ：</b>ドクターの3Cをスタッフと行う時。各Cを付箋で出し合うと巻き込みやすく、研修も兼ねられます。</div>`},
+  {ico:"🔀", t:"クロスSWOT（施策に変える）", body:`
+    <h4>目的</h4><p>SWOTを『分析で終わらせず』具体施策に変換する。</p>
+    <h4>手順</h4><ul>
+      <li>S/W/O/T を埋める（強み・弱み＝内部、機会・脅威＝外部）</li>
+      <li><b>強み×機会</b>＝積極攻勢／<b>強み×脅威</b>＝差別化</li>
+      <li><b>弱み×機会</b>＝改善・補強／<b>弱み×脅威</b>＝防衛・回避</li></ul>
+    <div class="you"><b>あなたの使いどころ：</b>3Cの後の『で、何をやる？』の段階。広告やページ施策の優先順位づけに。</div>`},
+  {ico:"🧑", t:"ペルソナ設計", body:`
+    <h4>目的</h4><p>『誰に』を1人の人物像まで具体化し、訴求をブレさせない。</p>
+    <h4>手順</h4><ul>
+      <li>年齢・職業・生活・<b>悩み/コンプレックス</b>・情報収集の仕方を設定</li>
+      <li>『来院を迷う理由』と『背中を押す一言』をセットで言語化</li></ul>
+    <div class="you"><b>あなたの使いどころ：</b>広告クリエイティブや特集記事の方向性決め。スタッフへの依頼時も『このペルソナ向け』と渡すとブレません。</div>`},
+  {ico:"🗺️", t:"カスタマージャーニーマップ", body:`
+    <h4>目的</h4><p>認知→来院→リピートの体験を可視化し、離脱点と打ち手を見つける。</p>
+    <h4>手順</h4><ul>
+      <li>横軸に段階（認知→興味→比較検討→予約→来院→リピート）</li>
+      <li>各段階の『行動・感情・不安・接点（広告/記事/SNS/口コミ）』を記入</li>
+      <li>最も離脱している段階に施策を集中</li></ul>
+    <div class="you"><b>あなたの使いどころ：</b>美容医療は検討が慎重。『比較検討』段階の不安解消（症例・口コミ・FAQ）が効きます。</div>`},
+  {ico:"🎯", t:"STP", body:`
+    <h4>目的</h4><p>市場を分け・狙い・位置づけることで戦う場所を決める。</p>
+    <h4>手順</h4><ul>
+      <li><b>S</b>egmentation：市場を共通点で分ける</li>
+      <li><b>T</b>argeting：狙う層を選ぶ</li>
+      <li><b>P</b>ositioning：競合に対する立ち位置・差別化を決める</li></ul>
+    <div class="you"><b>あなたの使いどころ：</b>同じ施術でも『どの層に・どう見せるか』で広告も記事も変わります。</div>`},
+  {ico:"🛒", t:"購買行動モデル（AIDMA / AISAS）", body:`
+    <h4>目的</h4><p>人が買う（来院する）までの心理の流れを段階で捉える。</p>
+    <h4>手順</h4><ul>
+      <li><b>AIDMA</b>：注意→興味→欲求→記憶→行動（マスや一方向の流れ）</li>
+      <li><b>AISAS</b>：注意→興味→<b>検索</b>→行動→<b>共有</b>（ネット時代）</li>
+      <li>今どの段階の人に向けた施策かを意識する</li></ul>
+    <div class="you"><b>あなたの使いどころ：</b>広告＝Attention/Interest、特集記事＝Search、口コミ/SNS＝Share。役割分担が明確に。</div>`},
+  {ico:"✍️", t:"広告クリエイティブの型（PASONA）", body:`
+    <h4>目的</h4><p>反応の出る訴求の『型』に沿って迷わず作る。</p>
+    <h4>手順（PASONAの法則）</h4><ul>
+      <li><b>P</b>roblem：悩みの提示／<b>A</b>ffinity：共感</li>
+      <li><b>S</b>olution：解決策／<b>O</b>ffer：提案</li>
+      <li><b>N</b>arrow：限定・絞り込み／<b>A</b>ction：行動喚起</li></ul>
+    <div class="you"><b>あなたの使いどころ：</b>広告文・LP・特集記事のリード文に。※医療広告ルール上、誇大・体験談・ビフォーアフターの扱いは戦略部/ガイドラインに必ず確認。</div>`},
+  {ico:"📄", t:"SEO特集ページの記事構成", body:`
+    <h4>目的</h4><p>検索意図に応え、読者の課題を解決して評価される記事を作る。</p>
+    <h4>手順</h4><ul>
+      <li><b>検索意図</b>を把握（その語で何を知りたい/解決したいか）</li>
+      <li>意図に沿って<b>見出し構成</b>を先に設計（網羅性）</li>
+      <li>結論ファースト＋根拠で本文。専門情報は<b>監修・出典</b>を明示</li>
+      <li><b>E-E-A-T／医療YMYL</b>：経験・専門性・権威性・信頼性を担保</li>
+      <li>最後に自然なCTA（予約/相談）へ誘導</li></ul>
+    <div class="you"><b>あなたの使いどころ：</b>サテライトの特集記事の設計＆スタッフ依頼に。構成と品質基準をブリーフ化すれば品質が安定します。</div>`},
+  {ico:"🌳", t:"KPIツリー / KGI設計", body:`
+    <h4>目的</h4><p>最終目標を要素分解し、どこを改善すれば成果が動くかを掴む。</p>
+    <h4>手順</h4><ul>
+      <li>KGI（例：予約数）を式に分解：<b>表示数 × CTR × CVR</b> など</li>
+      <li>各要素をKPIとして担当・目標値を設定</li>
+      <li>数字が動いた要素から原因を特定</li></ul>
+    <div class="you"><b>あなたの使いどころ：</b>広告の振り返りや、スタッフに『どの数字を追うか』を共有する時に強力。</div>`},
+  {ico:"🔁", t:"PDCAと効果測定の型", body:`
+    <h4>目的</h4><p>感覚でなく仮説検証で改善を回し続ける。</p>
+    <h4>手順</h4><ul>
+      <li><b>Plan</b>：仮説（なぜ伸びる/伸びないか）と検証指標を決める</li>
+      <li><b>Do</b>：1要素だけ変えて実行（同時に複数変えない）</li>
+      <li><b>Check</b>：指標で結果を評価／<b>Action</b>：横展開 or 撤回</li></ul>
+    <div class="you"><b>あなたの使いどころ：</b>広告のクリエイティブ改善、記事のリライト。1サイクルを小さく速く。</div>`},
+  {ico:"🪣", t:"ファネル設計", body:`
+    <h4>目的</h4><p>見込み客が成果に至る各段階の歩留まりを管理する。</p>
+    <h4>手順</h4><ul>
+      <li>認知→興味→比較→予約→来院→リピート で人数を並べる</li>
+      <li>各段階の転換率を出し、最も漏れる段階を特定</li>
+      <li>その段階専用の施策（不安解消・リマインド等）を打つ</li></ul>
+    <div class="you"><b>あなたの使いどころ：</b>『広告は取れてるのに来院に繋がらない』等、どこで失っているかの特定に。</div>`}
+];
+
+/* ===== 育成・研修 ===== */
+const TRAINING = [
+  {ico:"🧠", t:"大人の学び方を押さえる", body:`
+    <p>大人は『経験・実用・自律』で学びます。一方通行の座学より、<b>実務に紐づけ・自分で考える余地</b>があると定着します。</p>
+    <h4>ポイント</h4><ul>
+      <li>『なぜ学ぶか（現場でどう役立つか）』を最初に伝える</li>
+      <li>知識→すぐ使える小さな課題、をセットにする</li></ul>`},
+  {ico:"👣", t:"教える型：Tell-Show-Do-Check", body:`
+    <h4>4ステップ</h4><ul>
+      <li><b>Tell</b>：説明する（概念・なぜ）</li>
+      <li><b>Show</b>：見本を見せる（実例・お手本）</li>
+      <li><b>Do</b>：やってもらう（演習）</li>
+      <li><b>Check</b>：確認・フィードバック</li></ul>
+    <p>『守破離』も同じ発想。まず型を守らせ、慣れたら応用→独自化へ。</p>`},
+  {ico:"📐", t:"研修の設計手順", body:`
+    <h4>手順</h4><ul>
+      <li><b>ゴール</b>を1つに絞る（研修後にできる状態を1文で）</li>
+      <li>対象の<b>現在地</b>を把握（何を知っている/いないか）</li>
+      <li>内容は『最重要3点』に絞る（盛り込みすぎない）</li>
+      <li><b>演習</b>を必ず入れる（手を動かす）</li>
+      <li>最後に<b>振り返り</b>と『現場での次の一歩』を宣言してもらう</li></ul>
+    <div class="you"><b>底上げのコツ：</b>1回で完璧を目指さず、短時間×継続（定例勉強会）が効きます。</div>`},
+  {ico:"💬", t:"伝わる説明のコツ", body:`
+    <h4>3原則</h4><ul>
+      <li><b>結論ファースト（PREP）</b>：結論→理由→具体例→結論</li>
+      <li><b>抽象は必ず具体例</b>とセット（たとえ話が効く）</li>
+      <li><b>専門用語は翻訳</b>：CVR＝『来た人のうち予約した割合』のように</li></ul>`},
+  {ico:"📝", t:"制作依頼ブリーフの型", body:`
+    <p>記事制作をスタッフに頼む時、<b>曖昧さを消す</b>のが品質と手戻り防止のカギ。</p>
+    <h4>盛り込む項目</h4><ul>
+      <li><b>目的</b>（何のための記事／狙うCV）</li>
+      <li><b>読者・ペルソナ</b>（誰に向けて）</li>
+      <li><b>検索KWと検索意図</b></li>
+      <li><b>見出し構成</b>（こちらで骨子を渡すと安定）</li>
+      <li><b>トーン＆NG</b>（医療広告で避ける表現・必須の監修/出典）</li>
+      <li><b>参考記事・締切・文字数</b></li></ul>
+    <div class="you"><b>あなたの使いどころ：</b>サテライト特集記事の依頼テンプレに。1枚作れば毎回使い回せます。</div>`},
+  {ico:"🔧", t:"フィードバックの型：SBI", body:`
+    <h4>SBIモデル</h4><ul>
+      <li><b>S</b>ituation：どの場面で（具体的に）</li>
+      <li><b>B</b>ehavior：どんな行動が</li>
+      <li><b>I</b>mpact：どんな影響を生んだか</li></ul>
+    <p>人格でなく『行動』に焦点を当てるのがコツ。良い点も同じ型で具体的に伝えると伸びます。</p>`},
+  {ico:"🏗️", t:"底上げを“仕組み化”する", body:`
+    <p>属人的な研修で終わらせず、再現する仕組みに。</p>
+    <h4>仕掛け</h4><ul>
+      <li><b>用語集・テンプレ</b>を共有（依頼ブリーフ・記事構成・チェックリスト）</li>
+      <li><b>定例の短時間勉強会</b>（15分でも継続が力）</li>
+      <li>『教えられる人』を増やす（教える＝最強の学習）</li></ul>
+    <div class="you"><b>姉妹アプリ活用：</b>『マーケ心理学ノート』『ウェブ解析士カード』をスタッフ研修の教材に流用できます。</div>`}
+];
+
+/* ===== ロジック ===== */
+const KEY="ms_checks";
+function getChecks(){ try{return new Set(JSON.parse(localStorage.getItem(KEY))||[])}catch(e){return new Set()} }
+function saveChecks(s){ localStorage.setItem(KEY, JSON.stringify([...s])); }
+let checks=getChecks();
+function axisScore(k){ let n=0; for(let i=0;i<5;i++) if(checks.has(k+':'+i)) n++; return n; }
+
+function renderAxes(){
+  const c=document.getElementById('axes'); c.innerHTML='';
+  AXES.forEach(ax=>{
+    const box=document.createElement('div'); box.className='axis';
+    let rows=ax.items.map((it,i)=>{
+      const id=ax.key+':'+i; const on=checks.has(id)?'checked':'';
+      return `<label class="chk"><input type="checkbox" ${on} onchange="toggle('${id}')"><span>${it}</span></label>`;
+    }).join('');
+    box.innerHTML=`<div class="ah"><span>${ax.label}</span><span class="score" id="sc_${ax.key}">${axisScore(ax.key)}/5</span></div>${rows}`;
+    c.appendChild(box);
+  });
+}
+function toggle(id){
+  if(checks.has(id)) checks.delete(id); else checks.add(id);
+  saveChecks(checks);
+  const k=id.split(':')[0];
+  document.getElementById('sc_'+k).textContent=axisScore(k)+'/5';
+  renderRadar(); renderRoadmap();
+}
+function resetChecks(){ checks=new Set(); saveChecks(checks); renderAxes(); renderRadar(); renderRoadmap(); window.scrollTo(0,0); }
+
+function renderRadar(){
+  const N=AXES.length, cx=150, cy=148, R=104;
+  const ring=(v)=>{let p=[];for(let i=0;i<N;i++){const a=-Math.PI/2+i*2*Math.PI/N;const r=R*v/5;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1));}return p.join(' ');};
+  let grid=''; for(let v=1;v<=5;v++) grid+=`<polygon points="${ring(v)}" fill="none" stroke="#e7e2f5" stroke-width="1"/>`;
+  let spokes='',labels='';
+  for(let i=0;i<N;i++){
+    const a=-Math.PI/2+i*2*Math.PI/N;
+    const ex=cx+R*Math.cos(a), ey=cy+R*Math.sin(a);
+    spokes+=`<line x1="${cx}" y1="${cy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#e7e2f5" stroke-width="1"/>`;
+    const lx=cx+(R+20)*Math.cos(a), ly=cy+(R+20)*Math.sin(a);
+    let anchor=Math.abs(lx-cx)<6?'middle':(lx>cx?'start':'end');
+    labels+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" font-size="11" fill="#6a6280" text-anchor="${anchor}">${AXES[i].label}</text>`;
+  }
+  let pts=[]; for(let i=0;i<N;i++){const a=-Math.PI/2+i*2*Math.PI/N;const r=R*axisScore(AXES[i].key)/5;pts.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1));}
+  let dots=''; for(let i=0;i<N;i++){const a=-Math.PI/2+i*2*Math.PI/N;const r=R*axisScore(AXES[i].key)/5;dots+=`<circle cx="${(cx+r*Math.cos(a)).toFixed(1)}" cy="${(cy+r*Math.sin(a)).toFixed(1)}" r="3" fill="#7c6bd6"/>`;}
+  document.getElementById('radar').innerHTML=`<svg viewBox="-30 0 360 300" width="100%" style="max-width:360px">${grid}${spokes}${labels}<polygon points="${pts.join(' ')}" fill="rgba(124,107,214,.28)" stroke="#7c6bd6" stroke-width="2"/>${dots}</svg>`;
+  const total=AXES.reduce((s,a)=>s+axisScore(a.key),0);
+  let rank=RANKS[0]; RANKS.forEach(r=>{if(total>=r.min)rank=r;});
+  document.getElementById('rank').innerHTML=`道場ランク：${rank.name} <small>${total}/40　${rank.msg}</small>`;
+}
+
+function renderRoadmap(){
+  const scored=AXES.map(a=>({key:a.key,label:a.label,s:axisScore(a.key)}));
+  const total=scored.reduce((s,a)=>s+a.s,0);
+  const el=document.getElementById('roadmap');
+  if(total===0){ el.innerHTML=`<h3>🎯 次の一手</h3><p style="font-size:.86rem">下のチェックを埋めると、あなた専用の<b>弱点ロードマップ</b>が出ます。</p>`; return; }
+  const weak=[...scored].sort((a,b)=>a.s-b.s).slice(0,3).filter(a=>a.s<=3);
+  const strong=[...scored].sort((a,b)=>b.s-a.s).slice(0,2).filter(a=>a.s>=4);
+  let html='<h3>🎯 あなた専用ロードマップ</h3>';
+  if(strong.length){ html+=`<div class="rm-item badge-strong"><div class="rmt">💪 強み：${strong.map(s=>s.label).join('・')}</div>この強みは『教える/再現性を上げる』とさらに武器になります。</div>`; }
+  if(weak.length){
+    weak.forEach(w=>{ const r=ROADMAP[w.key];
+      html+=`<div class="rm-item"><div class="rmt">📈 伸びしろ：${r.f}（${w.s}/5）</div><ul>${r.a.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`;
+    });
+  } else { html+=`<div class="rm-item badge-strong"><div class="rmt">🏆 全体的に高水準！</div>穴がない状態。最新事例の取り込みと、教える側への移行で『師範』を目指しましょう。</div>`; }
+  el.innerHTML=html;
+}
+
+function renderAccordion(id,data){
+  const c=document.getElementById(id); c.innerHTML='';
+  data.forEach(d=>{const dt=document.createElement('details');dt.className='acc';
+    dt.innerHTML=`<summary><span class="ico">${d.ico}</span>${d.t}</summary><div class="body">${d.body}</div>`;
+    c.appendChild(dt);});
+}
+
+function switchTab(w){
+  ['diag','fw','tr'].forEach(k=>{
+    document.getElementById('tab_'+k).classList.toggle('active',k===w);
+    document.getElementById('view_'+k).classList.toggle('show',k===w);
+  });
+  window.scrollTo(0,0);
+}
+
+renderAxes(); renderRadar(); renderRoadmap();
+renderAccordion('frameworks', FRAMEWORKS);
+renderAccordion('training', TRAINING);
+</script>
+</body>
+</html>

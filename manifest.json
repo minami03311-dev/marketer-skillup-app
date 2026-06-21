@@ -1,0 +1,12 @@
+{
+  "name": "マーケ スキルアップ道場",
+  "short_name": "スキル道場",
+  "description": "マーケターの自己診断・実務フレームワーク・育成スキル",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f1fb",
+  "theme_color": "#e5dffa",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
